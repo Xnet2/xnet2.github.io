@@ -1,0 +1,35 @@
+# פריסת האתר ל-xnet2.co.il.
+# אותו קוד נשלח לשני ריפואים: xnet2.github.io (שנבנה כרגיל מהענף) ו-xnet2.co.il.
+# הפריסה הזו רצה רק בריפו של הדומיין, כדי שבריפו הישן לא ייווצר קובץ CNAME
+# שהיה מעביר לדומיין גם את כל שאר האתרים שתחת xnet2.github.io.
+name: פריסה ל-xnet2.co.il
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    if: github.repository == 'Xnet2/xnet2.co.il'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: הכנת הקבצים
+        run: |
+          mkdir _site
+          rsync -a --exclude '.git' --exclude '.github' ./ _site/
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

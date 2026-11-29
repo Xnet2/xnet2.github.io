@@ -5,7 +5,7 @@
  * (או להעתיק את הקובץ הזה ישירות ולטעון אותו מקומית)
  */
 (function () {
-  var BLOG_URL = "https://xnet2.github.io/status";
+  var BLOG_URL = "https://xnet2.co.il/status/";
 
   var style = document.createElement("style");
   style.textContent =

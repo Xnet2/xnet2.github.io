@@ -47,7 +47,7 @@
 // ---------- חלונית "הערוץ שלי": נכנסת מלמטה משמאל כמה שניות אחרי הכניסה לאתר ----------
 // מופיעה פעם אחת בביקור. מי שסגר אותה או לחץ על הקישור לא יראה אותה שוב שבוע.
 (function(){
-  const CHANNEL = 'https://xnet2.github.io/status';
+  const CHANNEL = 'https://xnet2.co.il/status/';
   const KEY = 'xnet-channel-promo';
   const WEEK = 7 * 24 * 60 * 60 * 1000;
   try {

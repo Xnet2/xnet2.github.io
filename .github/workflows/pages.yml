@@ -34,7 +34,7 @@ jobs:
       - name: משיכת הכלים שבריפואים אחרים
         # כל כלי נשאר בריפו שלו ובכתובת xnet2.github.io/<שם>, ומופיע גם ב-xnet2.co.il/<שם>
         run: |
-          for repo in status; do
+          for repo in status apx gifx watsapp clipx offline-apps VOD da TTS b2026 netlink mytube flash slika proyektim Stories bdika netkash about privacy mairiv tiulimm.github.io storiz; do
             git clone --depth 1 --quiet "https://github.com/Xnet2/$repo.git" "/tmp/$repo"
             rm -rf "/tmp/$repo/.git" "/tmp/$repo/.github"
             mkdir -p "_site/$repo"

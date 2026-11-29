@@ -7,6 +7,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # הכלים שבריפואים אחרים נמשכים מחדש כל רבע שעה, כדי שעדכונים בהם יגיעו גם לכתובת החדשה
+  schedule:
+    - cron: '*/15 * * * *'
 permissions:
   contents: read
   pages: write
@@ -28,6 +31,15 @@ jobs:
           mkdir _site
           rsync -a --exclude '.git' --exclude '.github' ./ _site/
           touch _site/.nojekyll
+      - name: משיכת הכלים שבריפואים אחרים
+        # כל כלי נשאר בריפו שלו ובכתובת xnet2.github.io/<שם>, ומופיע גם ב-xnet2.co.il/<שם>
+        run: |
+          for repo in status; do
+            git clone --depth 1 --quiet "https://github.com/Xnet2/$repo.git" "/tmp/$repo"
+            rm -rf "/tmp/$repo/.git" "/tmp/$repo/.github"
+            mkdir -p "_site/$repo"
+            cp -a "/tmp/$repo/." "_site/$repo/"
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

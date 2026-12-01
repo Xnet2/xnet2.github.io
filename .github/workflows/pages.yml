@@ -7,6 +7,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # כלי שהתעדכן בריפו שלו מבקש פריסה מיד (עם הטוקן CO_DEPLOY)
+  repository_dispatch:
+    types: [tool-updated]
   # הכלים שבריפואים אחרים נמשכים מחדש כל רבע שעה, כדי שעדכונים בהם יגיעו גם לכתובת החדשה
   schedule:
     - cron: '*/15 * * * *'
@@ -18,12 +21,10 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  deploy:
+  # הבנייה והפרסום בשני שלבים נפרדים: כשהם באותו שלב, הפרסום לפעמים לא מוצא את הקבצים שהועלו רגע לפני
+  build:
     if: github.repository == 'Xnet2/xnet2.co.il'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: הכנת הקבצים
@@ -43,5 +44,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4

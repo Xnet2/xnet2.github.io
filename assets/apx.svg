@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- האייקון של מריץ האפליקציות: טלפון ובתוכו סימן הפעלה. בלי טקסט, כי נטפרי חוסם SVG עם טקסט -->
+  <rect width="64" height="64" rx="14" fill="#0f766e"/>
+  <rect x="20" y="10" width="24" height="44" rx="5" fill="none" stroke="#fff" stroke-width="4"/>
+  <path d="M28.5 25 L38 32 L28.5 39 Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M29 47.5 H35" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+</svg>

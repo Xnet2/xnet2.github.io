@@ -1048,7 +1048,7 @@
         <aside>
           <div class="side-card">
             <div class="side-title">פרטים טכניים</div>
-            ${a.repo ? `<div class="kv"><span>הורדות</span><b class="mono">${total(a)}</b></div>` : ''}
+            ${a.repo ? `<div class="kv"><span>הורדות${a.ogen ? ' (נספרות גם מעוגן פליי)' : ''}</span><b class="mono">${total(a)}</b></div>` : ''}
             <div class="kv"><span>גודל</span><b class="mono" dir="ltr">${fmtSize(v.size)}</b></div>
             <div class="kv"><span>דרישות</span><b>${a.minAndroid}</b></div>
             ${(a.details || []).map(([k, val]) => `<div class="kv"><span>${k}</span><b>${val}</b></div>`).join('')}

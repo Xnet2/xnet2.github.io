@@ -41,6 +41,8 @@ jobs:
             mkdir -p "_site/$repo"
             cp -a "/tmp/$repo/." "_site/$repo/"
           done
+      - name: מספרי ההורדות מעוגן פליי
+        run: node .github/ogen-downloads.js _site/assets/ogen-downloads.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

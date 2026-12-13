@@ -372,10 +372,10 @@
       ],
       steps: [
         'בנגן: מעתיקים אליו את VODOS.apk, פותחים במנהל הקבצים ומתקינים. פותחים את האפליקציה פעם אחת כדי שהמחשב יזהה את הנגן.',
-        'במחשב: מחלצים את VODOS-PC.zip ("חלץ הכל") ולוחצים פעמיים על install.cmd. אם חסר Node.js, התוכנה מתקינה אותו בעצמה.',
+        'במחשב: פותחים את VODOS-Setup.exe ולוחצים "התקנה". אם Windows מציג אזהרה, לוחצים "מידע נוסף" ואז "הפעל בכל זאת".',
         'מחברים את הנגן בכבל USB (מצב העברת קבצים), ובחלון שנפתח במחשב לוחצים "התחל עדכון". כשכתוב "הנגן מעודכן" אפשר לנתק.'
       ],
-      updateHint: 'כדי לעדכן: מתקינים את VODOS.apk החדש מעל הקודם, ומריצים שוב את install.cmd מתוך VODOS-PC.zip.',
+      updateHint: 'כדי לעדכן: במחשב לוחצים "עדכן עכשיו" בחלון של VODOS (מגרסה 2.6), או פותחים את VODOS-Setup.exe החדש. בנגן מתקינים את VODOS.apk החדש מעל הקודם.',
       details: [
         ['מחשב', 'Windows 10/11']
       ],
@@ -384,10 +384,11 @@
       ],
       repo: 'Xnet2/vodos-offline',
       asset: 'VODOS.apk',
-      extra: { name: 'VODOS-PC.zip', label: 'התוכנה למחשב (Windows)' },
+      extra: { name: 'VODOS-Setup.exe', label: 'התוכנה למחשב (Windows)' },
       minAndroid: 'אנדרואיד 4.4 ומעלה',
       // גיבוי אם GitHub לא זמין
       versions: [
+        { v: '2.6', date: '2026-12-13T10:09:45Z', size: 156450, downloads: 0, notes: ['קובץ התקנה אחד למחשב: פותחים את VODOS-Setup.exe ולוחצים "התקנה". אין מה לחלץ, ולא צריך להתקין Node', 'עדכוני גרסה מתוך התוכנה: כשיש גרסה חדשה מופיע בחלון במחשב כפתור "עדכן עכשיו"', 'הורדה שנכשלה מנסה שוב, והעדכון ממשיך לבד אחרי ניתוק של הנגן', 'סרטוני "אהבתי" שחסרים בנגן יורדים מחדש'] },
         { v: '2.1', date: '2026-11-21T21:20:44Z', size: 156450, downloads: 0, notes: ['תיקון לנגנים עם אנדרואיד 11 ומעלה בלי כרטיס זיכרון: העדכון נתקע ולא העתיק כלום. עכשיו הסרטונים מגיעים לתיקייה VODOS בזיכרון הפנימי (בפתיחה הראשונה האפליקציה מבקשת גישה לקבצים, צריך לאשר)', 'אם המחשב לא מצליח לכתוב לנגן, מופיעה הודעה ברורה במקום תקיעה ארוכה'] },
         { v: '2.0', date: '2026-11-12T23:20:39Z', size: 152357, downloads: 2, notes: ['כשלוחצים "התחל עדכון", המחשב בוחר את הסרטונים הכי חדשים, מוריד אותם ומעתיק כל סרטון לנגן מיד כשהוא מוכן. במחשב לא נשאר כלום', 'אין יותר הורדות ברקע: בלי לחיצה לא קורה כלום', 'בכל עדכון הנגן מתחלף לסרטונים הכי חדשים, וסרטונים שסימנתם "אהבתי" נשארים', 'צריך אינטרנט בזמן העדכון'] },
         { v: '1.9', date: '2026-11-11T23:02:32Z', size: 152357, downloads: 13, notes: ['כשמחברים את הנגן, נפתח במחשב חלון המצב עם הכפתור "התחל עדכון". עד שלוחצים לא נכתב לנגן כלום', 'אחרי עדכון אפשר ללחוץ "עדכן שוב" בלי לנתק את הנגן', 'כפתור "עדכון יומי": ממלא את הנגן מחדש בסרטונים הכי חדשים'] },
@@ -835,7 +836,7 @@
   const total = app => app.versions.reduce((s, v) => s + (v.downloads || 0), 0) + (app.ogen || 0);
   const verOf = (app, v) => app.versions.find(x => x.v === v) || {};
   const apkUrl = (app, v) => verOf(app, v).url || (app.file ? app.file(v) : `https://github.com/${app.repo}/releases/download/v${v}/${app.asset}`);
-  // קובץ נוסף (למשל VODOS-PC.zip) תמיד לפי השם שלו; רק ה-APK הראשי לוקח את הקישור מהגרסה
+  // קובץ נוסף (למשל VODOS-Setup.exe) תמיד לפי השם שלו; רק ה-APK הראשי לוקח את הקישור מהגרסה
   const latestUrl = (app, name) => (name && name !== app.asset)
     ? `https://github.com/${app.repo}/releases/latest/download/${name}`
     : app.versions[0].url || (app.file ? app.file(app.versions[0].v) : null) || `https://github.com/${app.repo}/releases/latest/download/${name}`;
@@ -999,7 +1000,7 @@
               <div class="tags"><span class="tag">${catName}</span><span class="tag ver">v${v.v}</span><span class="tag by">@${a.author}</span></div>
               <div class="dl-row">
                 <a class="big-dl" href="${latestUrl(a, a.asset)}">${ICON_DL} הורד APK <span class="size" dir="ltr">${fmtSize(v.size)}</span></a>
-                ${a.extra ? `<a class="big-dl pc-dl" href="${latestUrl(a, a.extra.name)}">${ICON_PC} התוכנה למחשב <span class="size" dir="ltr">zip</span></a>` : ''}
+                ${a.extra ? `<a class="big-dl pc-dl" href="${latestUrl(a, a.extra.name)}">${ICON_PC} התוכנה למחשב <span class="size" dir="ltr">${a.extra.name.split('.').pop()}</span></a>` : ''}
               </div>
               ${a.extra ? `<p class="need">צריך את שני הקבצים: את ה-APK מתקינים בנגן, ואת <bdi dir="ltr">${a.extra.name}</bdi> במחשב (Windows).</p>` : ''}
               ${a.links && a.links.length ? `<div class="site-links">${a.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t} ${ICON_EXT}</a>`).join('')}</div>` : ''}

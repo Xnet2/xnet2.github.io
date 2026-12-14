@@ -66,13 +66,23 @@
 
   main{max-width:1240px; margin:0 auto; padding:clamp(24px,4vw,48px) clamp(16px,3vw,32px) 80px;}
 
-  /* ---------- soon banner ---------- */
-  .soon{
-    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
-    background:var(--purple-soft); color:var(--purple); border-radius:16px; padding:12px 16px; margin-bottom:36px; font-size:.9rem; font-weight:600;
+  /* ---------- הודעה מוצמדת ---------- */
+  .pinned{
+    display:flex; align-items:center; gap:14px; cursor:pointer;
+    background:var(--purple-soft); border:1px solid color-mix(in srgb, var(--purple) 22%, transparent); border-radius:20px; padding:14px 18px; margin-bottom:22px;
   }
-  .soon b{font-weight:800;}
-  .soon a{margin-inline-start:auto; font-weight:800; text-decoration:underline; text-underline-offset:3px;}
+  .pinned > img{width:46px; height:46px; flex:0 0 auto; border-radius:12px;}
+  .pinned-txt{flex:1; min-width:0;}
+  .pinned-tag{display:flex; align-items:center; gap:5px; font-size:.74rem; font-weight:700; color:var(--purple); margin-bottom:2px;}
+  .pinned b{display:block; font-size:1rem; font-weight:700; line-height:1.4;}
+  .pinned p{font-size:.88rem; color:var(--muted); line-height:1.5;}
+  .pinned-dl{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:8px; background:var(--ink); color:var(--bg); font-size:.92rem; font-weight:700; border-radius:100px; padding:11px 22px;}
+  .pinned-dl:hover{opacity:.9;}
+  @media (max-width:640px){
+    .pinned{flex-wrap:wrap; align-items:flex-start; padding:14px;}
+    .pinned-txt{flex:1 1 0;}
+    .pinned-dl{flex:1 0 100%;}
+  }
 
   /* ---------- home ---------- */
   .label{display:flex; align-items:center; gap:8px; font-size:.86rem; font-weight:700; color:var(--muted); letter-spacing:.04em; margin-bottom:14px;}
@@ -181,6 +191,7 @@
   @media (max-width:420px){ .dl-row .big-dl{font-size:.92rem; padding:14px 12px; gap:7px;} .dl-row .size{display:none;} }
   .need{margin-top:12px; font-size:.9rem; font-weight:600; color:var(--ink);}
   .need bdi{white-space:nowrap;}
+  .need a{color:var(--purple); text-decoration:underline; text-underline-offset:3px;}
   .site-links{display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:14px;}
   .site-links a{display:inline-flex; align-items:center; gap:5px; font-size:.86rem; font-weight:700; color:var(--muted);}
   .site-links a:hover{color:var(--ink);}
@@ -348,6 +359,8 @@
   // ---------- הנתונים של החנות ----------
   // כדי להוסיף אפליקציה: מוסיפים אובייקט ל-APPS. אם יש repo עם releases ב-GitHub,
   // החנות מושכת ממנו בעצמה את הגרסה האחרונה, הגודל, התאריך ומספר ההורדות.
+  // התוכנה למחשב של ביטיצ'אט, ביטיפוש, VODOS ו-Pulse. הקישור מוביל תמיד לגרסה האחרונה
+  const CONTROL_CENTER = { id: 'control-center', title: 'מרכז השליטה', name: 'ControlCenter.exe', url: 'https://github.com/Xnet2/control-center/releases/latest/download/ControlCenter.exe' };
   const APPS = [
     {
       id: 'vodos',
@@ -372,10 +385,11 @@
       ],
       steps: [
         'בנגן: מעתיקים אליו את VODOS.apk, פותחים במנהל הקבצים ומתקינים. פותחים את האפליקציה פעם אחת כדי שהמחשב יזהה את הנגן.',
-        'במחשב: פותחים את VODOS-Setup.exe ולוחצים "התקנה". אם Windows מציג אזהרה, לוחצים "מידע נוסף" ואז "הפעל בכל זאת".',
-        'מחברים את הנגן בכבל USB (מצב העברת קבצים), ובחלון שנפתח במחשב לוחצים "התחל עדכון". כשכתוב "הנגן מעודכן" אפשר לנתק.'
+        'במחשב: מורידים את מרכז השליטה (ControlCenter.exe) ופותחים פעם אחת. אחר כך נכנסים בו למסך של VODOS.',
+        'התוכנה לא חתומה דיגיטלית, ולכן ייתכן ש-Windows או האנטי-וירוס יציגו אזהרה. הקוד שלה פתוח. בחלון של Windows לוחצים "מידע נוסף" ואז "הפעל בכל זאת".',
+        'מחברים את הנגן בכבל USB (מצב העברת קבצים), ובמסך של VODOS במחשב מתחילים עדכון. כשכתוב "הנגן מעודכן" אפשר לנתק.'
       ],
-      updateHint: 'כדי לעדכן: במחשב לוחצים "עדכן עכשיו" בחלון של VODOS (מגרסה 2.6), או פותחים את VODOS-Setup.exe החדש. בנגן מתקינים את VODOS.apk החדש מעל הקודם.',
+      updateHint: 'מרכז השליטה במחשב מתעדכן לבד. בנגן מתקינים את VODOS.apk החדש מעל הקודם. מי שכבר התקין את התוכנה הנפרדת: ההגדרות נשמרות, ומרכז השליטה עוצר את הישנה לבד.',
       details: [
         ['מחשב', 'Windows 10/11']
       ],
@@ -384,7 +398,7 @@
       ],
       repo: 'Xnet2/vodos-offline',
       asset: 'VODOS.apk',
-      extra: { name: 'VODOS-Setup.exe', label: 'התוכנה למחשב (Windows)' },
+      extra: CONTROL_CENTER,
       minAndroid: 'אנדרואיד 4.4 ומעלה',
       // גיבוי אם GitHub לא זמין
       versions: [
@@ -566,10 +580,11 @@
       ],
       steps: [
         'בנגן: מעתיקים אליו את Pulse.apk, פותחים במנהל הקבצים ומתקינים. פותחים את Pulse פעם אחת כדי שהמחשב יזהה את הנגן.',
-        'במחשב: מחלצים את Pulse-PC.zip ("חלץ הכל") ולוחצים פעמיים על install.cmd. התוכנה רצה ברקע ומופעלת בכל הדלקה של המחשב. אם חסר Node.js, היא מתקינה אותו בעצמה.',
+        'במחשב: מורידים את מרכז השליטה (ControlCenter.exe) ופותחים פעם אחת. Pulse נמצאת בפנים, ולא צריך להתקין עוד משהו.',
+        'התוכנה לא חתומה דיגיטלית, ולכן ייתכן ש-Windows או האנטי-וירוס יציגו אזהרה. הקוד שלה פתוח. בחלון של Windows לוחצים "מידע נוסף" ואז "הפעל בכל זאת".',
         'מחברים את הנגן בכבל USB (מצב העברת קבצים) ופותחים את Pulse. הפיד נטען תוך כמה שניות, ואפשר להוריד.'
       ],
-      updateHint: 'כדי לעדכן: מתקינים את Pulse.apk החדש מעל הקודם, ומריצים שוב את install.cmd מתוך Pulse-PC.zip.',
+      updateHint: 'מרכז השליטה במחשב מתעדכן לבד. בנגן מתקינים את Pulse.apk החדש מעל הקודם. מי שכבר התקין את התוכנה הנפרדת: ההגדרות נשמרות, ומרכז השליטה עוצר את הישנה לבד.',
       details: [
         ['מחשב', 'Windows 10/11'],
         ['צריך', 'אינטרנט במחשב בזמן ההורדה']
@@ -581,7 +596,7 @@
       ],
       repo: 'Xnet2/pulse',
       asset: 'Pulse.apk',
-      extra: { name: 'Pulse-PC.zip', label: 'התוכנה למחשב (Windows)' },
+      extra: CONTROL_CENTER,
       minAndroid: 'אנדרואיד 4.4 ומעלה',
       isNew: true,
       // גיבוי אם GitHub לא זמין
@@ -617,10 +632,10 @@
       steps: [
         'משייכים את הנגן למחשב בבלוטות\' (במחשב: הגדרות ← Bluetooth ומכשירים ← הוספת מכשיר).',
         'מעתיקים את BTPush.apk לנגן, מתקינים ופותחים פעם אחת. האפליקציה רצה ברקע, גם אחרי הפעלה מחדש.',
-        'במחשב: לוחצים לחיצה ימנית על BTPush-PC.zip ← "חלץ הכל", ומפעילים את BTPush.exe מהתיקייה שנוצרה. בהפעלה הראשונה התוכנה שואלת אם להפעיל אותה עם Windows. היא יושבת ליד השעון ומוצאת את הנגן לבד.',
-        'אם האנטי-וירוס של Windows חוסם את התוכנה, זו התרעת שווא (התוכנה חדשה ובלי חתימה דיגיטלית בתשלום, והקוד פתוח). לאישור: אבטחת Windows ← הגנה מפני וירוסים ואיומים ← היסטוריית הגנה ← בוחרים את הפריט ← פעולות ← "אפשר במכשיר".'
+        'במחשב: מורידים את מרכז השליטה (ControlCenter.exe) ופותחים פעם אחת. הוא יושב ליד השעון, וביטיפוש נמצאת בפנים.',
+        'התוכנה לא חתומה דיגיטלית, ולכן ייתכן ש-Windows או האנטי-וירוס יציגו אזהרה. הקוד שלה פתוח. בחלון של Windows לוחצים "מידע נוסף" ואז "הפעל בכל זאת".'
       ],
-      updateHint: 'כדי לעדכן: מתקינים את BTPush.apk מעל האפליקציה הקיימת (ההגדרות והפריטים נשמרים). חשוב לעדכן גם את התוכנה במחשב, אחרת השאיבה והתמונות לא יעבדו: סוגרים את התוכנה הישנה (לחיצה ימנית על האייקון ליד השעון ← יציאה), לוחצים לחיצה ימנית על BTPush-PC.zip ← "חלץ הכל", ומפעילים את BTPush.exe מהתיקייה שנוצרה.',
+      updateHint: 'מרכז השליטה במחשב מתעדכן לבד. בנגן מתקינים את BTPush.apk החדש מעל הקודם. מי שכבר התקין את התוכנה הנפרדת: ההגדרות נשמרות, ומרכז השליטה עוצר את הישנה לבד.',
       details: [
         ['מחשב', 'Windows 10/11'],
         ['חיבור', 'בלוטות\' בין המחשב לנגן'],
@@ -634,7 +649,7 @@
       asset: 'BTPush.apk',
       // השם הקודם היה "מבזק" (Mivzak.apk, גרסה 1.2), ולפניו "פושים" (Pushim.apk, גרסה 1.1)
       assetMatch: /^(BTPush|Mivzak|Pushim)\.apk$/i,
-      extra: { name: 'BTPush-PC.zip', label: 'התוכנה למחשב (Windows)' },
+      extra: CONTROL_CENTER,
       minAndroid: 'אנדרואיד 4.4 ומעלה',
       isNew: true,
       // גיבוי אם GitHub לא זמין
@@ -762,7 +777,8 @@
       steps: [
         'משייכים את הנגן למחשב בבלוטות\'.',
         'מתקינים את BTChat.apk בנגן ופותחים פעם אחת.',
-        'במחשב מחלצים את BTChat-PC.zip ומפעילים את BTChat.exe. בפעם הראשונה מתחברים לגוגל בחלון שנפתח, ומשם הכל עובד ברקע.'
+        'במחשב: מורידים את מרכז השליטה (ControlCenter.exe) ופותחים פעם אחת. נכנסים למסך של ביטיצ\'אט, ובפעם הראשונה מתחברים לגוגל.',
+        'התוכנה לא חתומה דיגיטלית, ולכן ייתכן ש-Windows או האנטי-וירוס יציגו אזהרה. הקוד שלה פתוח. בחלון של Windows לוחצים "מידע נוסף" ואז "הפעל בכל זאת".'
       ],
       details: [
         ['מחשב', 'Windows 10/11'],
@@ -772,7 +788,7 @@
       links: [],
       repo: 'Xnet2/btchat',
       asset: 'BTChat.apk',
-      extra: { name: 'BTChat-PC.zip', label: 'התוכנה למחשב (Windows)' },
+      extra: CONTROL_CENTER,
       minAndroid: "אנדרואיד 4.4 ומעלה, עם בלוטות'",
       isNew: true,
       shotsNote: 'הצילומים להמחשה בלבד, עם שמות ותוכן בדויים, ואינם תיעוד מקורי מהמכשיר.',
@@ -821,6 +837,45 @@
       // גיבוי אם GitHub לא זמין
       versions: [
         { v: '1.0', date: '2026-11-22T20:28:31Z', size: 98952, downloads: 0, url: 'https://github.com/Xnet2/btcat/releases/download/v1.0/BTCat.apk', notes: ['הגרסה הראשונה', 'כל הודעה חדשה בערוץ מגיעה לנגן, עם פוש', 'הסטטוסים של שמחצל, עם טבעת אדומה כשיש חדש וצפייה במסך מלא', 'סרטונים מוצגים כתמונה מתוך הסרטון'] }
+      ]
+    },
+    {
+      id: 'control-center',
+      name: 'מרכז השליטה',
+      pc: true,                 // תוכנה למחשב ולא אפליקציה לנגן
+      pkg: 'ControlCenter.exe',
+      icon: 'assets/control-center.png',
+      category: 'tools',
+      author: 'xnet2',
+      short: 'תוכנה אחת למחשב במקום ארבע: ביטיצ\'אט, ביטיפוש, VODOS ו-Pulse.',
+      about: [
+        'במקום להתקין במחשב תוכנה נפרדת לכל אפליקציה, מתקינים קובץ אחד. מרכז השליטה מחליף את תוכנות המחשב של <a href="#app/btchat">ביטיצ\'אט</a>, <a href="#app/btpush">ביטיפוש</a>, <a href="#app/vodos">VODOS</a> ו-<a href="#app/pulse">Pulse</a>.',
+        'האפליקציות בנגן לא השתנו, ועדיין צריך להתקין אותן בנגן עצמו. מי שכבר התקין את התוכנות הנפרדות: ההגדרות והחשבונות נשמרים, ומרכז השליטה עוצר את הישנות לבד.'
+      ],
+      features: [
+        'מסך לכל אפליקציה, באותו חלון',
+        'הדלקה וניתוק של אפליקציה אחת או של כולן',
+        'יושבת ליד השעון',
+        'בהדלקת המחשב: להפעיל לבד, לשאול, או כבוי',
+        'מתעדכנת לבד',
+        'בחינם, והקוד פתוח'
+      ],
+      steps: [
+        'מורידים את ControlCenter.exe למחשב ופותחים פעם אחת.',
+        'התוכנה לא חתומה דיגיטלית, ולכן ייתכן ש-Windows או האנטי-וירוס יציגו אזהרה. הקוד שלה פתוח. בחלון של Windows לוחצים "מידע נוסף" ואז "הפעל בכל זאת".',
+        'בנגן מתקינים את האפליקציות שרוצים, מהדפים שלהן כאן בחנות.'
+      ],
+      details: [
+        ["לביטיצ'אט צריך", 'Chrome או Edge']
+      ],
+      links: [],
+      repo: 'Xnet2/control-center',
+      asset: 'ControlCenter.exe',
+      minAndroid: 'Windows 10 ומעלה',
+      isNew: true,
+      // גיבוי אם GitHub לא זמין
+      versions: [
+        { v: '2.0.1', date: '2026-12-14T13:13:35Z', size: 39774208, downloads: 0, url: 'https://github.com/Xnet2/control-center/releases/latest/download/ControlCenter.exe', notes: [] }
       ]
     }
   ];
@@ -932,6 +987,20 @@
   let cat = 'all';
   const q = document.getElementById('q');
 
+  // הודעה מוצמדת בראש החנות. כדי להסיר אותה מחזירים כאן מחרוזת ריקה
+  function pinned() {
+    return `
+      <div class="pinned" data-open="control-center">
+        <img src="assets/control-center.png" alt="">
+        <div class="pinned-txt">
+          <span class="pinned-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M9 3h6l-1 7 4 4H6l4-4-1-7ZM12 14v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>הודעה מוצמדת</span>
+          <b>תוכנה אחת למחשב במקום ארבע</b>
+          <p>ביטיצ'אט, ביטיפוש, VODOS ו-Pulse עובדים עכשיו מתוך מרכז השליטה.</p>
+        </div>
+        <a class="pinned-dl" href="${CONTROL_CENTER.url}" data-stop>${ICON_DL} להורדה</a>
+      </div>`;
+  }
+
   function home() {
     const term = q.value.trim().toLowerCase();
     const list = APPS.filter(a => (cat === 'all' || a.category === cat) &&
@@ -942,6 +1011,7 @@
     const tv = top.versions[0];
     return `
       ${term ? '' : `
+      ${pinned()}
       <article class="featured" data-open="${top.id}">
         <div class="app-icon"><img src="${top.icon}" alt=""></div>
         <div class="featured-body">
@@ -1000,10 +1070,10 @@
               <div class="pkg">${a.pkg}</div>
               <div class="tags"><span class="tag">${catName}</span><span class="tag ver">v${v.v}</span><span class="tag by">@${a.author}</span></div>
               <div class="dl-row">
-                <a class="big-dl" href="${latestUrl(a, a.asset)}">${ICON_DL} הורד APK <span class="size" dir="ltr">${fmtSize(v.size)}</span></a>
-                ${a.extra ? `<a class="big-dl pc-dl" href="${latestUrl(a, a.extra.name)}">${ICON_PC} התוכנה למחשב <span class="size" dir="ltr">${a.extra.name.split('.').pop()}</span></a>` : ''}
+                <a class="big-dl" href="${latestUrl(a, a.asset)}">${a.pc ? ICON_PC + ' הורדה למחשב' : ICON_DL + ' הורד APK'} <span class="size" dir="ltr">${fmtSize(v.size)}</span></a>
+                ${a.extra ? `<a class="big-dl pc-dl" href="${a.extra.url || latestUrl(a, a.extra.name)}">${ICON_PC} ${a.extra.title || 'התוכנה למחשב'} <span class="size" dir="ltr">${a.extra.name.split('.').pop()}</span></a>` : ''}
               </div>
-              ${a.extra ? `<p class="need">צריך את שני הקבצים: את ה-APK מתקינים בנגן, ואת <bdi dir="ltr">${a.extra.name}</bdi> במחשב (Windows).</p>` : ''}
+              ${a.extra && a.extra.id ? `<p class="need">צריך את שניהם: את ה-APK מתקינים בנגן, ואת <a href="#app/${a.extra.id}">${a.extra.title}</a> במחשב (Windows). אותה תוכנה משמשת גם את ביטיצ'אט, ביטיפוש, VODOS ו-Pulse.</p>` : a.extra ? `<p class="need">צריך את שני הקבצים: את ה-APK מתקינים בנגן, ואת <bdi dir="ltr">${a.extra.name}</bdi> במחשב (Windows).</p>` : ''}
               ${a.links && a.links.length ? `<div class="site-links">${a.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t} ${ICON_EXT}</a>`).join('')}</div>` : ''}
             </div>
           </div>
@@ -1032,7 +1102,7 @@
             ${a.shotsNote ? `<p class="shots-note">${esc(a.shotsNote)}</p>` : ''}
           </section>` : ''}
           <section class="block">
-            <h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>על האפליקציה</h2>
+            <h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>${a.pc ? 'על התוכנה' : 'על האפליקציה'}</h2>
             ${a.about.map(t => `<p class="about">${t}</p>`).join('')}
           </section>
           ${a.features && a.features.length ? `

@@ -48,7 +48,9 @@
   .rq-vote.busy{opacity:.6;}
   .rq-body{flex:1; min-width:0;}
   .rq-meta{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;}
-  .rq-prod{font-size:.76rem; font-weight:700; color:var(--muted); background:var(--chip); border-radius:6px; padding:3px 8px;}
+  .rq-meta{align-items:center;}
+  .rq-prod{display:inline-flex; align-items:center; gap:7px; font-size:.84rem; font-weight:700; color:var(--ink); background:var(--chip); border-radius:8px; padding-block:3px; padding-inline:4px 10px;}
+  .rq-prod img{width:22px; height:22px; border-radius:6px; object-fit:contain; background:#fff;}
   .rq-st{font-size:.76rem; font-weight:700; border-radius:6px; padding:3px 8px;}
   .st-review{color:var(--amber); background:var(--amber-soft);}
   .st-progress{color:var(--blue); background:var(--blue-soft);}
@@ -279,12 +281,24 @@
   const T = 'https://mitmachim.top/topic/';
   // המוצרים, והשרשור של כל אחד בפורום
   const PRODUCTS = [
-    ['VODOS', T + '103638'], ['VODOS אונליין', T + '103823'], ['מייטיוב', T + '101674'],
-    ["ביטיצ'אט", T + '104058'], ['ביטיפוש', T + '103972'], ['Pulse', T + '103942'],
-    ['מנהל הקבצים X', T + '103846'], ['ClipX', T + '103040'], ['GifX', T + '104194'],
-    ['מריץ אפליקציות', T + '104610'], ['מרכז השליטה', ''], ['ShadeX', ''], ['הארנק', ''],
-    ['מסך נעילה', ''], ["החתול בבלוטות'", ''], ['נטלינק', '']
+    ['VODOS', T + '103638', 'assets/vodos.png'],
+    ['VODOS אונליין', T + '103823', 'assets/vodos-online.png'],
+    ['מייטיוב', T + '101674', 'https://cdn-icons-png.flaticon.com/512/2991/2991195.png'],
+    ["ביטיצ'אט", T + '104058', 'assets/btchat.png'],
+    ['ביטיפוש', T + '103972', 'assets/btpush.png'],
+    ['Pulse', T + '103942', 'assets/pulse.png'],
+    ['מנהל הקבצים X', T + '103846', 'assets/file-manager-x.svg'],
+    ['ClipX', T + '103040', 'https://cdn-icons-png.flaticon.com/128/17784/17784286.png'],
+    ['GifX', T + '104194', 'assets/gifx.svg'],
+    ['מריץ אפליקציות', T + '104610', 'assets/apx.svg'],
+    ['מרכז השליטה', '', 'assets/control-center.png'],
+    ['ShadeX', '', 'assets/shadex.png'],
+    ['הארנק', '', 'assets/haarnak.svg'],
+    ['מסך נעילה', '', 'assets/lockscreen.png'],
+    ["החתול בבלוטות'", '', 'assets/btcat.png'],
+    ['נטלינק', '', 'https://raw.githubusercontent.com/Xnet2/GOOGLE-MY/refs/heads/main/%D7%A0%D7%98%D7%9C%D7%99%D7%A0%D7%A7.png']
   ];
+  const ICON = Object.fromEntries(PRODUCTS.map(p => [p[0], p[2]]));
   const STATUS = { review: 'בבדיקה', progress: 'בעבודה', done: 'יצא', no: 'לא מתוכנן' };
   const ORDER = { progress: 0, review: 0, done: 1, no: 2 };   // מה שיצא, ומה שלא מתוכנן, בסוף
 
@@ -394,7 +408,7 @@
           ${ICON_UP}<b>${Number(r.votes) || 0}</b><span>${Number(r.votes) === 1 ? 'קול' : 'קולות'}</span>
         </button>
         <div class="rq-body">
-          <div class="rq-meta"><span class="rq-prod">${esc(r.product)}</span><span class="rq-st st-${esc(r.status)}">${esc(STATUS[r.status] || r.status)}</span></div>
+          <div class="rq-meta"><span class="rq-prod">${ICON[r.product] ? `<img src="${esc(ICON[r.product])}" alt="" loading="lazy">` : ''}${esc(r.product)}</span><span class="rq-st st-${esc(r.status)}">${esc(STATUS[r.status] || r.status)}</span></div>
           <h3>${esc(r.title)}</h3>
           ${r.description ? `<p>${esc(r.description)}</p>` : ''}
           <div class="rq-foot">

@@ -43,6 +43,10 @@ jobs:
           done
       - name: מספרי ההורדות מעוגן פליי
         run: node .github/ogen-downloads.js _site/assets/ogen-downloads.json
+      - name: מספרי הגרסאות בעמוד הפרויקטים
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node .github/versions.js _site/store.html _site/projects.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

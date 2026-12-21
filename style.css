@@ -2096,3 +2096,19 @@ header.site-head{view-transition-name:site-head;}
   .offer{grid-template-columns:minmax(0,1fr);}
   .offer ul{border-inline-start:0; border-top:1px solid var(--line); padding:16px 0 0;}
 }
+
+/* ---------- דף השירותים: מה אני בונה, ברשימה אחת במקום תיבות ---------- */
+.build{margin-top:clamp(8px,2.5vw,32px); display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.7fr); gap:0 clamp(28px,6vw,80px); align-items:start;}
+.build h2{font-size:clamp(1.5rem,3vw,2rem); font-weight:800; letter-spacing:-.02em; line-height:1.2;}
+.build-head p{color:var(--muted); font-size:.96rem; line-height:1.7; margin-top:10px;}
+.build dl > div{display:grid; grid-template-columns:8.5em minmax(0,1fr); gap:4px 20px; padding-block:18px; border-top:1px solid var(--line);}
+.build dl > div:last-child{border-bottom:1px solid var(--line);}
+.build dt{font-weight:800; font-size:1.02rem;}
+.build dd{color:var(--muted); font-size:.96rem; line-height:1.65;}
+.build-note{grid-column:2; color:var(--muted); font-size:.88rem; line-height:1.6; margin-top:16px;}
+@media (max-width:760px){
+  .build{grid-template-columns:minmax(0,1fr);}
+  .build dl{margin-top:22px;}
+  .build-note{grid-column:1;}
+}
+@media (max-width:480px){ .build dl > div{grid-template-columns:minmax(0,1fr);} }

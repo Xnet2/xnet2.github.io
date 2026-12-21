@@ -292,9 +292,14 @@
         email: '',
         message: (f.get('message') || '').trim() || 'פנייה מהירה מדף הבית'
       };
-      fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) })
-        .then(() => { status.textContent = 'תודה! קיבלתי, ואחזור אליכם בהקדם.'; status.classList.add('ok'); form.reset(); })
-        .catch(() => { status.textContent = 'משהו השתבש. נסו שוב, או כתבו לי בדף "בואו נדבר".'; status.classList.add('err'); })
+      fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(payload) })
+        .then(r => r.json())
+        .then(r => {
+          // הסקריפט מחזיר status: 'ok' רק אחרי שהמייל נשלח
+          if (r.status !== 'ok') throw new Error(r.message);
+          status.textContent = 'תודה! קיבלתי, ואחזור אליכם בהקדם.'; status.classList.add('ok'); form.reset();
+        })
+        .catch(() => { status.textContent = 'לא הצלחתי לוודא שהפנייה נשלחה. נסו שוב בעוד רגע.'; status.classList.add('err'); })
         .finally(() => { btn.disabled = false; });
     });
   })();

@@ -158,18 +158,18 @@
       message: document.getElementById('cf-message').value.trim()
     };
 
-    // no-cors: לא ניתן לקרוא את התשובה בפועל, לכן מניחים הצלחה
-    // אם הבקשה עצמה לא נזרקה לשגיאת רשת
     fetch(CONTACT_ENDPOINT, {
       method: 'POST',
-      mode: 'no-cors',
       body: JSON.stringify(payload)
-    }).then(() => {
+    }).then(r => r.json())
+    .then(r => {
+      // הסקריפט מחזיר status: 'ok' רק אחרי שהמייל נשלח
+      if (r.status !== 'ok') throw new Error(r.message);
       statusEl.textContent = 'הפנייה נשלחה בהצלחה.';
       statusEl.classList.add('ok');
       form.reset();
     }).catch(() => {
-      statusEl.textContent = 'אירעה שגיאה בשליחה. נא לנסות שוב.';
+      statusEl.textContent = 'לא הצלחתי לוודא שהפנייה נשלחה. נסו שוב בעוד רגע.';
       statusEl.classList.add('err');
     }).finally(() => {
       submitBtn.disabled = false;

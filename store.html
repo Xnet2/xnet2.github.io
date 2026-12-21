@@ -67,22 +67,6 @@
   main{max-width:1240px; margin:0 auto; padding:clamp(24px,4vw,48px) clamp(16px,3vw,32px) 80px;}
 
   /* ---------- הודעה מוצמדת ---------- */
-  .pinned{
-    display:flex; align-items:center; gap:14px; cursor:pointer;
-    background:var(--purple-soft); border:1px solid color-mix(in srgb, var(--purple) 22%, transparent); border-radius:20px; padding:14px 18px; margin-bottom:22px;
-  }
-  .pinned > img{width:46px; height:46px; flex:0 0 auto; border-radius:12px;}
-  .pinned-txt{flex:1; min-width:0;}
-  .pinned-tag{display:flex; align-items:center; gap:5px; font-size:.74rem; font-weight:700; color:var(--purple); margin-bottom:2px;}
-  .pinned b{display:block; font-size:1rem; font-weight:700; line-height:1.4;}
-  .pinned p{font-size:.88rem; color:var(--muted); line-height:1.5;}
-  .pinned-dl{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:8px; background:var(--ink); color:var(--bg); font-size:.92rem; font-weight:700; border-radius:100px; padding:11px 22px;}
-  .pinned-dl:hover{opacity:.9;}
-  @media (max-width:640px){
-    .pinned{flex-wrap:wrap; align-items:flex-start; padding:14px;}
-    .pinned-txt{flex:1 1 0;}
-    .pinned-dl{flex:1 0 100%;}
-  }
 
   /* ---------- home ---------- */
   .label{display:flex; align-items:center; gap:8px; font-size:.86rem; font-weight:700; color:var(--muted); letter-spacing:.04em; margin-bottom:14px;}
@@ -163,11 +147,6 @@
   .card-foot small{display:block; color:var(--muted-2); letter-spacing:.06em;}
   .soft-btn{font-size:.86rem; font-weight:700; background:var(--chip); color:var(--ink); border:0; border-radius:100px; padding:9px 18px;}
   .soft-btn:hover{background:var(--line);}
-  .ghost-card{
-    display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:8px;
-    border:1.5px dashed var(--line); border-radius:22px; padding:22px; color:var(--muted); min-height:240px;
-  }
-  .ghost-card b{color:var(--ink);}
   .empty{grid-column:1 / -1; text-align:center; color:var(--muted); padding:40px 0;}
 
   /* ---------- app page ---------- */
@@ -307,7 +286,7 @@
   @media (max-width:640px){
     .st-head{flex-wrap:wrap;}
     .st-search{order:3; max-width:none; flex-basis:100%;}
-    .st-tools .pill-btn span{display:none;}
+    .st-tools .pill-btn:not(.keep) span{display:none;}
     .grid{grid-template-columns:1fr;}
     .featured-cta{width:100%;}
     .featured-cta .dl-btn{width:100%; justify-content:center;}
@@ -338,13 +317,9 @@
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 4l9 6.5V20H3v-9.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
       <span>לאתר Xnet</span>
     </a>
-    <a class="pill-btn" href="requests.html" title="בקשות לשיפור, עם הצבעה">
+    <a class="pill-btn keep" href="requests.html" title="בקשות לשיפור, עם הצבעה">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5 12l7-7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>בקשות</span>
-    </a>
-    <a class="pill-btn" href="contact.html" title="בקשת אפליקציה">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <span>בקשת אפליקציה</span>
     </a>
   </div>
 </header>
@@ -503,7 +478,7 @@
         text: 'אותו מנהל קבצים, בלי צפייה בסרטונים ובלי אפשרות להתקין אפליקציות. מתאים למכשירים מסוננים. אפשר להתקין אותה לצד הגרסה הרגילה.',
         match: /^FileManagerX-Lite-.*\.apk$/i
       },
-      minAndroid: 'אנדרואיד 8 ומעלה',
+      minAndroid: 'אנדרואיד 4.4 ומעלה',
       isNew: true,
       versions: [
         { v: '2.2', date: '2026-11-15T12:47:03Z', size: 185951, downloads: 0, url: 'https://github.com/Xnet2/file-manager-x/releases/download/v2.2/FileManagerX-2.2.apk', vurl: 'https://github.com/Xnet2/file-manager-x/releases/download/v2.2/FileManagerX-Lite-2.2.apk', vsize: 185951, notes: ['נגן מוזיקה חדש: ניגון ברקע, שליטה ממסך הנעילה, ערבוב, טיימר שינה ורשימת השמעה', 'נגן וידאו חדש: מחוות, קפיצה של 10 שניות, כתוביות srt והמשך מאיפה שעצרת', 'צבע הדגשה ענבר ואייקון חדש של תיקיה צהובה'] },
@@ -995,19 +970,6 @@
   const q = document.getElementById('q');
 
   // הודעה מוצמדת בראש החנות. כדי להסיר אותה מחזירים כאן מחרוזת ריקה
-  function pinned() {
-    return `
-      <div class="pinned" data-open="control-center">
-        <img src="assets/control-center.png" alt="">
-        <div class="pinned-txt">
-          <span class="pinned-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M9 3h6l-1 7 4 4H6l4-4-1-7ZM12 14v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>הודעה מוצמדת</span>
-          <b>תוכנה אחת למחשב במקום ארבע</b>
-          <p>ביטיצ'אט, ביטיפוש, VODOS ו-Pulse עובדים עכשיו מתוך מרכז השליטה.</p>
-        </div>
-        <a class="pinned-dl" href="${CONTROL_CENTER.url}" data-stop>${ICON_DL} להורדה</a>
-      </div>`;
-  }
-
   function home() {
     const term = q.value.trim().toLowerCase();
     const list = APPS.filter(a => (cat === 'all' || a.category === cat) &&
@@ -1018,7 +980,6 @@
     const tv = top.versions[0];
     return `
       ${term ? '' : `
-      ${pinned()}
       <article class="featured" data-open="${top.id}">
         <div class="app-icon"><img src="${top.icon}" alt=""></div>
         <div class="featured-body">
@@ -1037,8 +998,8 @@
         <span class="count">${list.length} ${list.length === 1 ? 'אפליקציה' : 'אפליקציות'}</span>
       </div>
       <div class="grid">
-        ${list.map(card).join('')}
-        ${list.length ? (cat === 'all' && !term ? `<div class="ghost-card"><b>עוד אפליקציות בקרוב</b>החנות רק התחילה.</div>` : '') : `<div class="empty">${term ? 'לא נמצאו אפליקציות.' : 'עוד אין כאן אפליקציות. בקרוב.'}</div>`}
+        ${list.filter(a => a !== top || cat !== 'all' || term).map(card).join('')}
+        ${list.length ? '' : `<div class="empty">${term ? 'לא נמצאו אפליקציות.' : 'עוד אין כאן אפליקציות. בקרוב.'}</div>`}
       </div>
       <p class="disclaimer">כל האפליקציות בחנות נבנו על ידי Xnet. ההורדה ישירה מ-GitHub.</p>`;
   }

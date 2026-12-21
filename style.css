@@ -2112,3 +2112,5 @@ header.site-head{view-transition-name:site-head;}
   .build-note{grid-column:1;}
 }
 @media (max-width:480px){ .build dl > div{grid-template-columns:minmax(0,1fr);} }
+
+.field-hint{font-size:.92em; font-weight:500; color:var(--muted); margin-inline-start:6px;}

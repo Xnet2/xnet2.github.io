@@ -68,7 +68,7 @@
   <div class="page-intro">
     <span class="eyebrow eyebrow-pink">מענה אישי</span>
     <h2 class="page-heading">בואו נבנה לכם <span class="mark-pink">משהו טוב</span></h2>
-    <p class="page-lede">דף נחיתה, אתר תדמית או כלי בהתאמה אישית? ספרו לי בכמה מילים מה אתם צריכים, ואחזור אליכם בהקדם עם כיוון ברור.</p>
+    <p class="page-lede">ספרו לי בכמה מילים מה אתם צריכים, ואחזור אליכם בהקדם.</p>
   </div>
   <div class="payment-card">
     <form id="contact-form">
@@ -79,12 +79,12 @@
         </div>
         <div class="field">
           <label for="cf-phone">טלפון</label>
-          <input type="tel" id="cf-phone" name="phone" autocomplete="tel" placeholder="050-0000000" dir="ltr" required>
+          <input type="tel" id="cf-phone" name="phone" autocomplete="tel" placeholder="050-0000000" dir="ltr">
         </div>
       </div>
       <div class="field">
-        <label for="cf-email">מייל</label>
-        <input type="email" id="cf-email" name="email" autocomplete="email" placeholder="name@example.com" dir="ltr" required>
+        <label for="cf-email">מייל <small class="field-hint">מספיק טלפון או מייל</small></label>
+        <input type="email" id="cf-email" name="email" autocomplete="email" placeholder="name@example.com" dir="ltr">
       </div>
       <div class="field">
         <label for="cf-message">הודעה</label>
@@ -144,6 +144,18 @@
   const form      = document.getElementById('contact-form');
   const submitBtn = document.getElementById('contact-submit');
   const statusEl  = document.getElementById('contact-status');
+
+  // חובה טלפון או מייל, לפחות אחד מהם
+  const phoneEl = document.getElementById('cf-phone');
+  const emailEl = document.getElementById('cf-email');
+  function checkReach(){
+    const ok = phoneEl.value.trim() || emailEl.value.trim();
+    phoneEl.setCustomValidity(ok ? '' : 'כתבו טלפון או מייל, כדי שאוכל לחזור אליכם');
+  }
+  phoneEl.addEventListener('input', checkReach);
+  emailEl.addEventListener('input', checkReach);
+  form.addEventListener('reset', () => setTimeout(checkReach));
+  checkReach();
 
   form.addEventListener('submit', function(e){
     e.preventDefault();

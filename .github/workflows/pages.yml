@@ -47,6 +47,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node .github/versions.js _site/store.html _site/projects.html
+      - name: סימון גרסה לקובצי העיצוב
+        # הדפדפן שומר קבצים עשר דקות. הסימון משתנה כשהקובץ משתנה, וכך אף אחד לא רואה דף חדש עם עיצוב ישן
+        run: |
+          for f in style.css site.js; do
+            v=$(sha1sum "_site/$f" | cut -c1-8)
+            sed -i -E "s#(href|src)=\"((\.\./)?$f)\"#\\1=\"\\2?v=$v\"#g" _site/*.html _site/projects/*.html
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

@@ -859,6 +859,47 @@
       versions: [
         { v: '2.0.1', date: '2026-12-14T13:13:35Z', size: 39774208, downloads: 0, url: 'https://github.com/Xnet2/control-center/releases/latest/download/ControlCenter.exe', notes: [] }
       ]
+    },
+    {
+      id: 'kosher-phone',
+      name: 'הטלפון במחשב',
+      pc: true,
+      pkg: 'KosherPhonePC.exe',
+      icon: 'assets/kosher-phone.png',
+      category: 'comm',
+      author: 'xnet2',
+      short: 'מחייגים, עונים ומדברים מהמחשב דרך הטלפון הכשר, בבלוטות\'.',
+      about: [
+        'תוכנה למחשב שמתחברת בבלוטות\' לטלפון הכשר ומעבירה למחשב את השיחות: מחייגים מהמחשב, רואים מי מתקשר, עונים ומדברים דרך הרמקול והמיקרופון של המחשב.',
+        'לא צריך אינטרנט, ולא מתקינים כלום בטלפון.'
+      ],
+      features: [
+        'חיוג, שיחות אחרונות ואנשי קשר',
+        'שיחה נכנסת קופצת בחלונית קטנה בצד המסך',
+        'השתקה ומקשים בזמן שיחה',
+        'העברת הקול בין המחשב לטלפון באמצע שיחה',
+        'עובדת גם עם אוזניות',
+        'יושבת ליד השעון'
+      ],
+      steps: [
+        'מורידים את KosherPhonePC.exe למחשב ופותחים.',
+        'התוכנה לא חתומה דיגיטלית, ולכן ייתכן ש-Windows יציג אזהרה. לוחצים "מידע נוסף" ואז "הפעל בכל זאת".',
+        'לוחצים "התקנה והפעלה" ומאשרים. ההתקנה מפעילה ב-Windows את "מצב מפתחים", שמאפשר להתקין גם תוכנות אחרות שלא נחתמו.'
+      ],
+      updateHint: 'באוזניות בלוטות\' מדברים דרך המיקרופון של המחשב, ויכולים להיות ניתוקים קטנים כל כמה שניות. עם אוזניות חוט עדיף.',
+      details: [
+        ['במחשב צריך', "בלוטות'"],
+        ['נבדק עם', 'QLIX Q8']
+      ],
+      links: [],
+      repo: 'Xnet2/kosher-phone-pc',
+      asset: 'KosherPhonePC.exe',
+      minAndroid: 'Windows 11 מעודכן',
+      isNew: true,
+      // גיבוי אם GitHub לא זמין
+      versions: [
+        { v: '1.10.0', date: '2026-12-22T21:15:09Z', size: 358400, downloads: 0, url: 'https://github.com/Xnet2/kosher-phone-pc/releases/latest/download/KosherPhonePC.exe', notes: [] }
+      ]
     }
   ];
   const CATS = [['all', 'הכל'], ['video', 'וידאו ומדיה'], ['tools', 'כלים'], ['comm', 'תקשורת']];
@@ -892,6 +933,7 @@
     'lockscreen': ['Screenshot', ['Screenshot_20261115-000756.png', 'Screenshot_20261115-000808.png', 'Screenshot_20261115-000813.png', 'Screenshot_20261115-000817.png', 'Screenshot_20261115-000821.png']],
     'haarnak': ['screenshots', ['1-home.png', '2-add.png', '3-txs.png', '4-debts.png', '5-settings.png']],
     'btchat': ['screenshots', ['1-home.png', '2-chat.png', '3-space.png', '4-voice.png', '5-menu.png', '6-dark-accounts.png']],
+    'kosher-phone': ['./assets/shots/kosher-phone', ['1-dial.png', '4-popup.png', '5-call.png', '2-recent.png', '3-contacts.png']],
     'btcat': ['./assets/shots/btcat', ['1-channel.png', '2-status.png']],
     // התמונות של ביטיפוש שמורות כאן באתר (בריפו של האפליקציה הן לא נשמרות)
     'btpush': ['./assets/shots/btpush', ['1-channels.png', '2-channel.png', '3-image.png', '4-settings.png']],

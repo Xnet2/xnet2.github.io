@@ -1,20 +1,28 @@
 // מעדכן בעמוד הפרויקטים את הגרסה והתאריך של כל אפליקציה, לפי הגרסה האחרונה בגיטהאב.
 // רץ בכל פריסה. רשימת הריפואים נלקחת מ-store.html, כך שאין מה לעדכן כאן ידנית.
-// שימוש: node versions.js <store.html> <projects.html>
+// שומר גם את פרטי הגרסאות בקובץ שהחנות קוראת, כדי שהיא לא תהיה תלויה במגבלת הבקשות של גיטהאב לגולשים.
+// שימוש: node versions.js <store.html> <projects.html> <releases.json>
 const fs = require('fs');
-const [storeFile, projectsFile] = process.argv.slice(2);
+const [storeFile, projectsFile, releasesFile] = process.argv.slice(2);
 const store = fs.readFileSync(storeFile, 'utf8');
 let html = fs.readFileSync(projectsFile, 'utf8');
 const apps = [...store.matchAll(/^ {6}id: '([^']+)',[\s\S]*?^ {6}repo: '([^']+)'/gm)].map(m => ({ id: m[1], repo: m[2] }));
 const headers = { 'User-Agent': 'xnet-site', Accept: 'application/vnd.github+json' };
 if (process.env.GITHUB_TOKEN) headers.Authorization = 'Bearer ' + process.env.GITHUB_TOKEN;
 
+const releases = {};
+
 (async () => {
   for (const { id, repo } of apps) {
     try {
-      const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=20`, { headers });
+      const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=50`, { headers });
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      const last = (await res.json())
+      const all = await res.json();
+      releases[repo] = all.filter(r => !r.draft && !r.prerelease).map(r => ({
+        tag_name: r.tag_name, published_at: r.published_at, body: r.body,
+        assets: r.assets.map(a => ({ name: a.name, size: a.size, download_count: a.download_count, browser_download_url: a.browser_download_url }))
+      }));
+      const last = all
         .filter(r => !r.draft && !r.prerelease && r.assets.some(a => /\.apk$/i.test(a.name)))
         .sort((a, b) => new Date(b.published_at) - new Date(a.published_at))[0];
       if (!last) continue;
@@ -30,4 +38,5 @@ if (process.env.GITHUB_TOKEN) headers.Authorization = 'Bearer ' + process.env.GI
     }
   }
   fs.writeFileSync(projectsFile, html);
+  if (releasesFile) fs.writeFileSync(releasesFile, JSON.stringify(releases));
 })();

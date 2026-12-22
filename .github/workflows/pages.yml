@@ -46,7 +46,7 @@ jobs:
       - name: מספרי הגרסאות בעמוד הפרויקטים
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node .github/versions.js _site/store.html _site/projects.html
+        run: node .github/versions.js _site/store.html _site/projects.html _site/assets/releases.json
       - name: סימון גרסה לקובצי העיצוב
         # הדפדפן שומר קבצים עשר דקות. הסימון משתנה כשהקובץ משתנה, וכך אף אחד לא רואה דף חדש עם עיצוב ישן
         run: |

@@ -917,6 +917,7 @@
   // קובץ נוסף (למשל VODOS-Setup.exe) תמיד לפי השם שלו; רק ה-APK הראשי לוקח את הקישור מהגרסה
   const latestUrl = (app, name) => (name && name !== app.asset)
     ? `https://github.com/${app.repo}/releases/latest/download/${name}`
+    : app.pc ? `https://github.com/${app.repo}/releases/latest/download/${name}`   // תוכנה למחשב: תמיד הגרסה האחרונה
     : app.versions[0].url || (app.file ? app.file(app.versions[0].v) : null) || `https://github.com/${app.repo}/releases/latest/download/${name}`;
   const ICON_DL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const ICON_CHECK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -945,8 +946,8 @@
   APPS.forEach(a => { const s = SHOTS[a.id]; if (s) a.shots = s[1].map(n => rawUrl(a, s[0], n)); });
 
   // ---------- מטמון לתשובות של GitHub ----------
-  // ל-API של GitHub יש מגבלה של 60 בקשות בשעה לכל גולש, אז שומרים את התוצאה בדפדפן לחצי שעה
-  const CACHE_MS = 30 * 60 * 1000;
+  // ל-API של GitHub יש מגבלה של 60 בקשות בשעה לכל חיבור, אז שומרים את התוצאה בדפדפן לכמה דקות
+  const CACHE_MS = 5 * 60 * 1000;
   async function cachedJson(url, pick) {
     const key = 'xstore3:' + url;
     let old = null;
@@ -970,23 +971,40 @@
     if (names && names.length) { app.shots = names.map(n => rawUrl(app, s[0], n)); if (location.hash === '#app/' + app.id) render(); }
   }
 
-  // ---------- נתונים חיים מ-GitHub releases ----------
-  async function syncFromGitHub(app) {
-    const list = await cachedJson(`https://api.github.com/repos/${app.repo}/releases?per_page=50`, rel => rel.filter(r => !r.draft && !r.prerelease).map(r => {
-      const a = (r.assets || []).find(x => app.assetMatch ? app.assetMatch.test(x.name) : x.name === app.asset);
-      if (!a) return null;
-      const notes = (r.body || '').split('\n').map(l => l.trim()).filter(l => l.startsWith('- ')).map(l => l.slice(2).replace(/\*\*/g, ''));
-      const va = app.variant && (r.assets || []).find(x => app.variant.match.test(x.name));
-      return { v: r.tag_name.replace(/^v/, ''), date: r.published_at, size: a.size, downloads: a.download_count, url: a.browser_download_url, notes,
-        vurl: va ? va.browser_download_url : null, vsize: va ? va.size : null };
-    }).filter(Boolean));
-    if (list && list.length) {
-      // מיזוג: הנתונים מ-GitHub גוברים, אבל גרסה שכבר כתובה בגיבוי ועוד לא בתשובה (מטמון ישן) נשארת
-      const known = new Set(list.map(x => x.v));
-      app.versions = list.concat(app.versions.filter(x => !known.has(x.v)))
-        .sort((x, y) => new Date(y.date) - new Date(x.date));
+  // ---------- גרסאות מ-GitHub releases ----------
+  // הבסיס הוא assets/releases.json, שנכתב בכל פריסה (.github/versions.js) ואין עליו מגבלה.
+  // בדף של אפליקציה יש גם בקשה חיה אחת, כדי שגרסה שיצאה הרגע תופיע לפני הפריסה הבאה.
+  const pickReleases = (app, rel) => rel.filter(r => !r.draft && !r.prerelease).map(r => {
+    const a = (r.assets || []).find(x => app.assetMatch ? app.assetMatch.test(x.name) : x.name === app.asset);
+    if (!a) return null;
+    const notes = (r.body || '').split('\n').map(l => l.trim()).filter(l => l.startsWith('- ')).map(l => l.slice(2).replace(/\*\*/g, ''));
+    const va = app.variant && (r.assets || []).find(x => app.variant.match.test(x.name));
+    return { v: r.tag_name.replace(/^v/, ''), date: r.published_at, size: a.size, downloads: a.download_count, url: a.browser_download_url, notes,
+      vurl: va ? va.browser_download_url : null, vsize: va ? va.size : null };
+  }).filter(Boolean);
+  // מיזוג: הרשימה החדשה גוברת, גרסה שחסרה בה נשארת, ומספר ההורדות לא יורד
+  function mergeVersions(app, list) {
+    if (!list || !list.length) return;
+    const old = new Map(app.versions.map(x => [x.v, x]));
+    list.forEach(x => { const o = old.get(x.v); old.set(x.v, o ? { ...x, downloads: Math.max(x.downloads || 0, o.downloads || 0) } : x); });
+    app.versions = [...old.values()].sort((x, y) => new Date(y.date) - new Date(x.date));
+  }
+  async function syncFile() {
+    try {
+      const res = await fetch('assets/releases.json', { cache: 'no-cache' });
+      if (!res.ok) return;
+      const d = await res.json();
+      APPS.forEach(a => { if (d[a.repo]) mergeVersions(a, pickReleases(a, d[a.repo])); });
       render();
-    }
+    } catch (e) {}
+  }
+  async function syncLive() {
+    const m = location.hash.match(/^#app\/(.+)$/);
+    const app = m && APPS.find(a => a.id === decodeURIComponent(m[1]));
+    if (!app || !app.repo) return;
+    syncShots(app);
+    const list = await cachedJson(`https://api.github.com/repos/${app.repo}/releases?per_page=50`, rel => pickReleases(app, rel));
+    if (list && list.length) { mergeVersions(app, list); render(); }
   }
 
   // ---------- הורדות מעוגן פליי ----------
@@ -1302,7 +1320,8 @@
 
   render();
   syncOgen();
-  APPS.forEach(a => { if (a.repo) { syncFromGitHub(a); syncShots(a); } });
+  syncFile().then(syncLive);
+  window.addEventListener('hashchange', syncLive);
   // הבאה מראש של דפים באתר כשמצביעים על קישור (Chrome / Edge), כדי שהמעבר יהיה מיידי
   if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
     const sr = document.createElement('script');

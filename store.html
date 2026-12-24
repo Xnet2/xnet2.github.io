@@ -192,6 +192,7 @@
   .kv span{color:var(--muted);}
   .kv b{font-weight:700;}
   .vlist{display:grid; gap:6px;}
+  .vlist + .side-title{margin-top:26px;}
   .vrow{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border-radius:14px; background:var(--surface); border:1px solid var(--line);}
   .vrow b{font-family:var(--mono); font-size:.95rem; direction:ltr;}
   .vrow small{display:block; font-size:.76rem; color:var(--muted-2);}
@@ -901,11 +902,15 @@
       repo: 'Xnet2/kosher-phone-pc',
       asset: 'KosherPhonePC.exe',
       os: 'Windows 11',
-      // קובץ נפרד ל-Windows 10, ברילס קבוע עם מספור גרסאות משלו. ההורדות של שניהם נספרות יחד
+      // קובץ נפרד ל-Windows 10, בריפו משלו ועם מספור גרסאות משלו. ההורדות של שניהם נספרות יחד
       alt: {
         os: 'Windows 10',
-        tag: 'win10',
+        pc: true,
+        repo: 'Xnet2/kosher-phone-pc-win10',
         asset: 'KosherPhonePC-Win10.exe',
+        versions: [
+          { v: '1.27.0', date: '2026-12-24T07:08:29Z', size: 467456, downloads: 0, url: 'https://github.com/Xnet2/kosher-phone-pc-win10/releases/latest/download/KosherPhonePC-Win10.exe', notes: [] }
+        ],
         text: 'חיוג, מענה וניתוק מהמחשב, והקול במחשב. צריך להשאיר את חלון השיחה של Windows פתוח, ושההתראות של Windows יהיו דולקות. השתקה ומקשים בזמן שיחה עושים בחלון של Windows.'
       },
       minAndroid: 'Windows 10 או 11',
@@ -924,16 +929,8 @@
   const fmtDate = iso => new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'short', year: 'numeric' });
   const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
   const fmtNum = n => n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K' : String(n);
-  // סך ההורדות: GitHub ועוד עוגן פליי
-  const total = app => app.versions.reduce((s, v) => s + (v.downloads || 0), 0) + (app.ogen || 0) + altTotal(app);
-  // הקובץ הנוסף (alt): מה שנספר לפני שהקובץ הוחלף, ועוד המונה של הקובץ הנוכחי
-  const altTotal = app => {
-    const f = app.alt && app.alt.file, l = app.alt && app.alt.live;
-    if (!f) return l ? l.downloads : 0;
-    if (!l) return f.prior + f.downloads;
-    return f.prior + (l.id === f.id ? Math.max(l.downloads, f.downloads) : f.downloads + l.downloads);
-  };
-  const altUrl = app => `https://github.com/${app.repo}/releases/download/${app.alt.tag}/${app.alt.asset}`;
+  // סך ההורדות: GitHub, עוגן פליי והקובץ הנוסף (alt) אם יש
+  const total = app => app.versions.reduce((s, v) => s + (v.downloads || 0), 0) + (app.ogen || 0) + (app.alt ? total(app.alt) : 0);
   const verOf = (app, v) => app.versions.find(x => x.v === v) || {};
   const apkUrl = (app, v) => verOf(app, v).url || (app.file ? app.file(v) : `https://github.com/${app.repo}/releases/download/v${v}/${app.asset}`);
   // קובץ נוסף (למשל VODOS-Setup.exe) תמיד לפי השם שלו; רק ה-APK הראשי לוקח את הקישור מהגרסה
@@ -971,7 +968,7 @@
   // ל-API של GitHub יש מגבלה של 60 בקשות בשעה לכל חיבור, אז שומרים את התוצאה בדפדפן לכמה דקות
   const CACHE_MS = 5 * 60 * 1000;
   async function cachedJson(url, pick) {
-    const key = 'xstore4:' + url;
+    const key = 'xstore5:' + url;
     let old = null;
     try { old = JSON.parse(localStorage.getItem(key)); } catch (e) {}
     if (old && Date.now() - old.t < CACHE_MS) return old.d;
@@ -1004,11 +1001,6 @@
     return { v: r.tag_name.replace(/^v/, ''), date: r.published_at, size: a.size, downloads: a.download_count, url: a.browser_download_url, notes,
       vurl: va ? va.browser_download_url : null, vsize: va ? va.size : null };
   }).filter(Boolean);
-  function pickAlt(app, rel) {
-    const r = app.alt && rel.find(x => x.tag_name === app.alt.tag);
-    const a = r && r.assets.find(x => x.name === app.alt.asset);
-    return a ? { id: a.id, downloads: a.download_count, prior: a.prior || 0, v: r.version || '' } : null;
-  }
   // מיזוג: הרשימה החדשה גוברת, גרסה שחסרה בה נשארת, ומספר ההורדות לא יורד
   function mergeVersions(app, list) {
     if (!list || !list.length) return;
@@ -1021,7 +1013,7 @@
       const res = await fetch('assets/releases.json', { cache: 'no-cache' });
       if (!res.ok) return;
       const d = await res.json();
-      APPS.forEach(a => { if (!d[a.repo]) return; mergeVersions(a, pickReleases(a, d[a.repo])); if (a.alt) a.alt.file = pickAlt(a, d[a.repo]); });
+      APPS.flatMap(a => a.alt ? [a, a.alt] : [a]).forEach(a => { if (d[a.repo]) mergeVersions(a, pickReleases(a, d[a.repo])); });
       render();
     } catch (e) {}
   }
@@ -1030,8 +1022,10 @@
     const app = m && APPS.find(a => a.id === decodeURIComponent(m[1]));
     if (!app || !app.repo) return;
     syncShots(app);
-    const got = await cachedJson(`https://api.github.com/repos/${app.repo}/releases?per_page=50`, rel => ({ list: pickReleases(app, rel), alt: pickAlt(app, rel) }));
-    if (got) { mergeVersions(app, got.list); if (app.alt) app.alt.live = got.alt; render(); }
+    await Promise.all([app, app.alt].filter(Boolean).map(async x => {
+      const list = await cachedJson(`https://api.github.com/repos/${x.repo}/releases?per_page=50`, rel => pickReleases(x, rel));
+      if (list && list.length) { mergeVersions(x, list); render(); }
+    }));
   }
 
   // ---------- הורדות מעוגן פליי ----------
@@ -1111,6 +1105,26 @@
       </article>`;
   }
 
+  // היסטוריית הגרסאות של קובץ אחד
+  function versionList(a) {
+    return `
+          <div class="side-title">היסטוריית גרסאות${a.os ? ' ל-' + a.os : ''}</div>
+          <div class="vlist">
+            ${a.versions.map((x, i) => `
+            <details class="vitem"${i === 0 ? ' open' : ''}>
+              <summary class="vrow">
+                <div><b>v${x.v}</b><small>${fmtDate(x.date)}</small></div>
+                <span class="vrow-tools">
+                  ${x.notes && x.notes.length ? '<span class="vchev"></span>' : ''}
+                  <a href="${apkUrl(a, x.v)}" aria-label="הורדת גרסה ${x.v}" title="הורדת גרסה ${x.v}">${ICON_DL}</a>
+                </span>
+              </summary>
+              ${x.notes && x.notes.length ? `<ul class="vnotes">${x.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+            </details>`).join('')}
+          </div>
+`;
+  }
+
   function appPage(a) {
     const v = a.versions[0];
     const catName = (CATS.find(c => c[0] === a.category) || [, ''])[1];
@@ -1123,10 +1137,10 @@
             <div>
               <h1>${esc(a.name)}</h1>
               <div class="pkg">${a.pkg}</div>
-              <div class="tags"><span class="tag">${catName}</span><span class="tag ver">${a.alt ? a.os + ' · ' : ''}v${v.v}</span>${a.alt && a.alt.file && a.alt.file.v ? `<span class="tag ver">${a.alt.os} · v${esc(a.alt.file.v)}</span>` : ''}<span class="tag by">@${a.author}</span></div>
+              <div class="tags"><span class="tag">${catName}</span><span class="tag ver">${a.alt ? a.os + ' · ' : ''}v${v.v}</span>${a.alt ? `<span class="tag ver">${a.alt.os} · v${a.alt.versions[0].v}</span>` : ''}<span class="tag by">@${a.author}</span></div>
               <div class="dl-row${a.alt ? ' two' : ''}">
                 ${a.alt ? `<a class="big-dl" href="${latestUrl(a, a.asset)}">${ICON_PC} הורדה ל-${a.os}</a>
-                <a class="big-dl pc-dl" href="${altUrl(a)}">${ICON_PC} הורדה ל-${a.alt.os}</a>` : `
+                <a class="big-dl pc-dl" href="${latestUrl(a.alt, a.alt.asset)}">${ICON_PC} הורדה ל-${a.alt.os}</a>` : `
                 <a class="big-dl" href="${latestUrl(a, a.asset)}">${a.pc ? ICON_PC + ' הורדה למחשב' : ICON_DL + ' הורד APK'} <span class="size" dir="ltr">${fmtSize(v.size)}</span></a>`}
                 ${a.extra ? `<a class="big-dl pc-dl" href="${a.extra.url || latestUrl(a, a.extra.name)}">${ICON_PC} ${a.extra.title || 'התוכנה למחשב'} <span class="size" dir="ltr">${a.extra.name.split('.').pop()}</span></a>` : ''}
               </div>
@@ -1185,20 +1199,7 @@
             ${a.repo ? `<div class="kv"><span>מקור</span><b><a href="https://github.com/${a.repo}" target="_blank" rel="noopener">GitHub</a></b></div>` : ''}
             <div class="kv"><span>עדכון אחרון</span><b>${fmtDate(v.date)}</b></div>
           </div>
-          <div class="side-title">היסטוריית גרסאות${a.alt ? ' ל-' + a.os : ''}</div>
-          <div class="vlist">
-            ${a.versions.map((x, i) => `
-            <details class="vitem"${i === 0 ? ' open' : ''}>
-              <summary class="vrow">
-                <div><b>v${x.v}</b><small>${fmtDate(x.date)}</small></div>
-                <span class="vrow-tools">
-                  ${x.notes && x.notes.length ? '<span class="vchev"></span>' : ''}
-                  <a href="${apkUrl(a, x.v)}" aria-label="הורדת גרסה ${x.v}" title="הורדת גרסה ${x.v}">${ICON_DL}</a>
-                </span>
-              </summary>
-              ${x.notes && x.notes.length ? `<ul class="vnotes">${x.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
-            </details>`).join('')}
-          </div>
+          ${[a, a.alt].filter(Boolean).map(versionList).join('')}
         </aside>
       </div>`;
   }

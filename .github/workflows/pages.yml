@@ -41,6 +41,9 @@ jobs:
             mkdir -p "_site/$repo"
             cp -a "/tmp/$repo/." "_site/$repo/"
           done
+          # תחב"צ נבנה בריפו שלו, והאתר המוכן נשמר שם בענף site
+          git clone --depth 1 --quiet --branch site https://github.com/Xnet2/tachatz.git _site/tachatz
+          rm -rf _site/tachatz/.git
       - name: מספרי ההורדות מעוגן פליי
         run: node .github/ogen-downloads.js _site/assets/ogen-downloads.json
       - name: מספרי הגרסאות בעמוד הפרויקטים
